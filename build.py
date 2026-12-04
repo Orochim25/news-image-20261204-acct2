@@ -163,7 +163,7 @@ HEROES = [
 MEDIUM = [
     {"num": 4, "region": "E. EUROPE", "status": "CONFIRMED",
      "source": "Pravda / UN", "scene": "kyiv",
-     "title": "Kyiv mourns 13 as strikes enter a fourth day",
+     "title": "Kyiv mourns 13 after three days of strikes",
      "summary": "Kyiv marks a day of mourning for victims of Russia\u2019s 2\u20133 Dec strikes. Klitschko: 13 dead."},
     {"num": 5, "region": "OCEANIA", "status": "CONFIRMED",
      "source": "Reuters / ACCC", "scene": "woolworths",
@@ -258,9 +258,15 @@ DATE_CHECK = ("DATE CHECK \u2014 Left out: Oasis mall \u201c4 dead\u201d (3 Dec)
               "Michael Caine died 1 Dec \u00b7 Mexico M6.8 quake (30 Nov). "
               "Every story here happened or was first reported on 4 December 2026.")
 
+TICKER = [
+    "US jobs \u22126,000", "Hormuz mine claim", "Papua 62 dead",
+    "Kyiv mourns 13", "Woolworths 14M", "Italy strike", "Sydney 41.7\u00b0C",
+]
+
 FOOTER = ("Every story happened or was first reported on Friday 4 December 2026. "
-          "Sources: Reuters, AP, AFP, BBC, BLS, Yonhap, The Hindu, WMO, UN HRMMU, "
-          "UKMTO, KCNA, The Straits Times.")
+          "Scenes are editorial illustrations, not photographs. "
+          "CONFIRMED 2+ outlets \u00b7 OFFICIAL government or court record \u00b7 "
+          "CLAIM one side, unverified.")
 
 
 # ---------------------------------------------------------------- scenes
@@ -775,26 +781,50 @@ def draw_page():
     img = Image.new("RGB", (W * S, H * S), PAPER)
     d = ImageDraw.Draw(img)
     c = C(d)
-    # paper edge
-    c.rect(0, 0, W, H, outline=(200, 188, 160), width=1)
-    # ---- masthead
-    c.textc(W / 2, 8, "T H E   W O R L D   I N   O N E   D A Y",
-            font("sansb", 12), NAVY)
-    c.textc(W / 2, 26, "FRIDAY, 4 DECEMBER 2026", font("serifb", 44), INK)
-    c.line([(20, 78), (W - 20, 78)], fill=INK, width=2)
-    c.line([(20, 82), (W - 20, 82)], fill=INK, width=1)
+    # ---- masthead: full-bleed navy banner (top-3 reference), gold kicker
+    c.rect(0, 0, W, 80, fill=NAVY)
+    c.rect(0, 80, W, 2, fill=GOLD)
+    # gold diamond before kicker
+    kx, ky = 20, 16
+    c.poly([(kx, ky - 4), (kx + 4, ky), (kx, ky + 4), (kx - 4, ky)], fill=GOLD)
+    c.text(kx + 9, 10, "T H E   W O R L D   I N   O N E   D A Y",
+           font("sansb", 12), GOLD)
+    cnt = "33 SOURCED STORIES \u00b7 ALL 6 CONTINENTS \u00b7 ALL TIMES UTC"
+    cf = font("sans", 9)
+    c.text(W - 20 - cf.getlength(cnt) / S, 11, cnt, cf, (220, 225, 235))
+    c.textc(W / 2, 28, "FRIDAY, 4 DECEMBER 2026", font("serifb", 40),
+            (255, 255, 255))
+    # ---- diamond ticker band under the masthead
+    c.rect(0, 82, W, 22, fill=(250, 240, 210))
+    tf = font("sansb", 10)
+    segs = []
+    total = 0
+    for t in TICKER:
+        segs.append(tf.getlength(t) / S)
+        total += tf.getlength(t) / S
+    total += (len(TICKER) - 1) * 22
+    xx = (W - total) / 2
+    for i, t in enumerate(TICKER):
+        c.text(xx, 89, t, tf, RED)
+        xx += segs[i]
+        if i < len(TICKER) - 1:
+            dx, dy = xx + 11, 96
+            c.poly([(dx, dy - 4), (dx + 4, dy), (dx, dy + 4), (dx - 4, dy)],
+                   fill=GOLD)
+            xx += 22
+    c.line([(0, 104), (W, 104)], fill=GOLD, width=1)
     # ---- timeline
-    c.text(20, 88, "THE DAY IN UTC", font("sansb", 9), INK)
-    c.text(W - 20 - font("sans", 8).getlength("ALL TIMES UTC") / S, 89,
+    c.text(20, 110, "THE DAY IN UTC", font("sansb", 9), INK)
+    c.text(W - 20 - font("sans", 8).getlength("ALL TIMES UTC") / S, 111,
            "ALL TIMES UTC", font("sans", 8), GREY)
-    c.line([(30, 106), (W - 30, 106)], fill=(180, 170, 145), width=1)
+    c.line([(30, 128), (W - 30, 128)], fill=(180, 170, 145), width=1)
     for i, (t, label) in enumerate(TIMELINE):
         px = 130 + i * (W - 260) / 7
-        c.ell(px - 4, 102, 8, 8, fill=RED, outline=(255, 255, 255), width=1)
-        c.textc(px, 90, t, font("sansb", 9), RED)
-        c.textc(px, 112, label, font("sans", 8), INK)
+        c.ell(px - 4, 124, 8, 8, fill=RED, outline=(255, 255, 255), width=1)
+        c.textc(px, 112, t, font("sansb", 9), RED)
+        c.textc(px, 134, label, font("sans", 8), INK)
     # ---- numbers strip
-    ny, nh = 126, 40
+    ny, nh = 148, 40
     c.rect(20, ny, W - 40, nh, fill=NAVY)
     c.text(30, ny + 8, "THE DAY IN", font("sansb", 11), (255, 255, 255))
     c.text(30, ny + 22, "NUMBERS", font("sansb", 11), GOLD)
@@ -806,33 +836,33 @@ def draw_page():
         c.textc(cx + cw / 2, ny + 4, val, font("sansb", 19), (255, 255, 255))
         c.textc(cx + cw / 2, ny + 26, lab, font("sans", 7), (200, 205, 220))
     # ---- heroes
-    hy, hh = 172, 216
+    hy, hh = 194, 216
     for i, item in enumerate(HEROES):
         draw_card(c, item, 20 + i * 332, hy, 320, hh, "hero")
     # ---- medium
-    my, mh = 394, 156
+    my, mh = 416, 156
     for i, item in enumerate(MEDIUM):
         draw_card(c, item, 20 + i * 199, my, 189, mh, "medium")
     # ---- small
-    sy, sh2 = 556, 136
+    sy, sh2 = 578, 136
     for i, item in enumerate(SMALL):
         draw_card(c, item, 20 + i * 199, sy, 189, sh2, "small")
-    # ---- bottom: map + also on
-    by, bh = 698, 262
-    c.rrect(20, by, 330, bh, 3, fill=CARD, outline=LINEC, width=1)
+    # ---- bottom: map + also on (gold-outlined panels)
+    by, bh = 720, 242
+    c.rrect(20, by, 330, bh, 3, fill=CARD, outline=GOLD, width=1)
     c.textc(20 + 165, by + 6, "WHERE IT HAPPENED", font("serifb", 13), INK)
-    draw_map(c, 28, by + 26, 314, 158)
-    c.text(28, by + 190, "REGION INDEX", font("sansb", 9), INK)
+    draw_map(c, 28, by + 26, 314, 140)
+    c.text(28, by + 170, "REGION INDEX", font("sansb", 9), INK)
     ix = 28
     for j, (name, cnt) in enumerate(REGION_INDEX):
         col = j // 5
         row = j % 5
         xx = ix + col * 165
-        yy = by + 204 + row * 12
+        yy = by + 184 + row * 11
         c.text(xx, yy, f"{name} {cnt}", font("sans", 9), INK)
     # also on
     ax, aw = 360, 644
-    c.rrect(ax, by, aw, bh, 3, fill=CARD, outline=LINEC, width=1)
+    c.rrect(ax, by, aw, bh, 3, fill=CARD, outline=GOLD, width=1)
     c.text(ax + 12, by + 6, "ALSO ON 4 DECEMBER", font("serifb", 13), INK)
     c.line([(ax + 12, by + 24), (ax + aw - 12, by + 24)], fill=LINEC, width=1)
     af = font("sans", 10)
@@ -841,23 +871,27 @@ def draw_page():
         col = i // 10
         row = i % 10
         xx = ax + 12 + col * (aw / 2)
-        yy = by + 30 + row * 23
+        yy = by + 30 + row * 21
         num = str(14 + i) + "."
         c.text(xx, yy, num, abf, RED)
         nw = abf.getlength(num) / S + 4
         lines = wrap(text, af, aw / 2 - nw - 24)[:1]
         c.text(xx + nw, yy, lines[0] if lines else "", af, INK)
-    # ---- date check
-    dy = 966
-    c.rrect(20, dy, W - 40, 28, 2, fill=(250, 232, 222), outline=(200, 120, 100), width=1)
+    # ---- date check: full-width navy band (top-3 reference), gold label
+    dy = 968
+    c.rect(0, dy, W, 26, fill=NAVY)
     df = font("sans", 9)
     dlines = wrap(DATE_CHECK, df, W - 56)[:2]
-    yy = dy + 3
+    yy = dy + 2
     for ln in dlines:
-        c.text(28, yy, ln, df, (120, 40, 30))
+        c.text(28, yy, ln, df, (235, 238, 245))
         yy += 11
-    # ---- footer
+    # gold "DATE CHECK" label over the white text, same font/position
+    c.text(28, dy + 2, "DATE CHECK", font("sans", 9), GOLD)
+    # ---- footer legend
     c.textc(W / 2, 998, FOOTER, font("sans", 8), GREY)
+    # ---- gold frame around the whole page (drawn last, on top)
+    c.rect(6, 6, W - 12, H - 12, outline=GOLD, width=1)
     return img.resize((W, H), Image.LANCZOS)
 
 
